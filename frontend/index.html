@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宠物领养平台 - 给它一个温暖的家</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">🐾 PetAdopt</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse d-none" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link active" href="index.html">首页</a></li>
+                    <li class="nav-item user-menu"><a class="nav-link" href="my-adopts.html">我的申请</a></li>
+                    <li class="nav-item user-menu"><a class="nav-link" href="profile.html">个人中心</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <a id="loginBtn" href="login.html" class="btn btn-primary btn-sm">登录</a>
+                    <div id="userDropdown" class="user-dropdown d-none">
+                        <button class="dropdown-toggle" onclick="toggleUserMenu(this)">
+                            <span id="userInfo"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="#" class="dropdown-item" onclick="logout()">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 轮播图 - 宠物推荐 -->
+    <section class="carousel-section">
+        <div id="petCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-indicators" id="carouselIndicators"></div>
+            <div class="carousel-inner" id="carouselInner"></div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#petCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#petCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </section>
+
+    <!-- 智能推荐板块 -->
+    <section class="recommend-section" id="recommendSection" style="display: none;">
+        <div class="container">
+            <div class="recommend-header">
+                <h2 id="recommendTitle">为你推荐</h2>
+                <button class="recommend-edit-btn" id="editPreferenceBtn" style="display: none;" onclick="openPreferenceModal()">编辑偏好</button>
+            </div>
+            <div class="row g-4" id="recommendList"></div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">领养宠物</h2>
+                <p class="text-muted mb-0">发现你的新家庭成员</p>
+            </div>
+            <div class="filter-bar">
+                <select id="breedFilter" class="form-select form-select-sm" onchange="loadPets()">
+                    <option value="">全部品种</option>
+                </select>
+                <select id="ageFilter" class="form-select form-select-sm" onchange="loadPets()">
+                    <option value="">全部年龄</option>
+                    <option value="0-1">1岁以下</option>
+                    <option value="1-3">1-3岁</option>
+                    <option value="3-5">3-5岁</option>
+                    <option value="5-100">5岁以上</option>
+                </select>
+                <select id="statusFilter" class="form-select form-select-sm" onchange="loadPets()">
+                    <option value="0">待领养</option>
+                    <option value="1">已领养</option>
+                    <option value="">全部状态</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row g-4" id="petList"></div>
+        
+        <nav class="mt-5 d-flex justify-content-center">
+            <ul class="pagination" id="pagination"></ul>
+        </nav>
+    </div>
+
+    <!-- 偏好设置弹窗 -->
+    <div class="preference-modal-overlay" id="preferenceModal">
+        <div class="preference-modal">
+            <div class="preference-modal-header">
+                <h4 id="preferenceModalTitle">设置你的偏好</h4>
+                <button class="preference-modal-close" onclick="closePreferenceModal()">&times;</button>
+            </div>
+            <div class="preference-modal-body">
+                <!-- 品种多选 -->
+                <div class="preference-section">
+                    <label>喜欢的品种（可多选）</label>
+                    <div class="breed-checkboxes" id="breedCheckboxes"></div>
+                    <div class="form-text">选择你喜欢的宠物品种，我们会优先推荐</div>
+                </div>
+
+                <!-- 年龄范围 -->
+                <div class="preference-section">
+                    <label>期望的年龄范围</label>
+                    <div class="age-slider-container">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>最小年龄: <span id="minAgeDisplay">0</span>岁</span>
+                                <span>最大年龄: <span id="maxAgeDisplay">10</span>岁</span>
+                            </div>
+                            <div class="d-flex gap-3">
+                                <div class="flex-1">
+                                    <input type="range" class="age-slider" id="minAgeSlider" min="0" max="15" value="0" oninput="updateAgeDisplay()">
+                                </div>
+                                <div class="flex-1">
+                                    <input type="range" class="age-slider" id="maxAgeSlider" min="0" max="15" value="10" oninput="updateAgeDisplay()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 性别偏好 -->
+                <div class="preference-section">
+                    <label>性别偏好</label>
+                    <div class="radio-group" id="genderRadioGroup">
+                        <label class="radio-option" data-value="">
+                            <input type="radio" name="preferredGender" value="" checked>
+                            <span>不限</span>
+                        </label>
+                        <label class="radio-option" data-value="公">
+                            <input type="radio" name="preferredGender" value="公">
+                            <span>公</span>
+                        </label>
+                        <label class="radio-option" data-value="母">
+                            <input type="radio" name="preferredGender" value="母">
+                            <span>母</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 健康状态 -->
+                <div class="preference-section">
+                    <label>健康状态偏好</label>
+                    <div class="radio-group" id="healthRadioGroup">
+                        <label class="radio-option" data-value="">
+                            <input type="radio" name="preferredHealth" value="" checked>
+                            <span>不限</span>
+                        </label>
+                        <label class="radio-option" data-value="健康">
+                            <input type="radio" name="preferredHealth" value="健康">
+                            <span>健康</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="preference-modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closePreferenceModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="savePreference()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <p class="mb-0">© 2026 PetAdopt. 用爱连接每一个生命 💕</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let currentPage = 1;
+        const pageSize = 9;
+        let allBreeds = [];
+        let currentPreference = null;
+        let hasPreference = false;
+
+        // 加载轮播图推荐宠物
+        async function loadCarousel() {
+            const res = await api.get('/pet/list?adoptStatus=0&page=1&size=5');
+            if (res.code === 200 && res.data.list.length > 0) {
+                const pets = res.data.list;
+                document.getElementById('carouselIndicators').innerHTML = pets.map((_, i) => 
+                    `<button type="button" data-bs-target="#petCarousel" data-bs-slide-to="${i}" ${i === 0 ? 'class="active"' : ''}></button>`
+                ).join('');
+                
+                document.getElementById('carouselInner').innerHTML = pets.map((pet, i) => `
+                    <div class="carousel-item ${i === 0 ? 'active' : ''}" onclick="location.href='pet-detail.html?id=${pet.id}'" style="cursor:pointer">
+                        <div class="carousel-img-wrapper">
+                            <img src="${getImageUrl(pet.photo) || 'img/default-pet.svg'}" alt="${pet.name}" onerror="this.src='img/default-pet.svg'">
+                        </div>
+                        <div class="carousel-caption">
+                            <h3>${pet.name}</h3>
+                            <p>${pet.breed} · ${pet.age}岁 · ${pet.gender}</p>
+                            <span class="btn btn-light btn-sm">了解更多 →</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function loadPets() {
+            const breed = document.getElementById('breedFilter').value;
+            const ageRange = document.getElementById('ageFilter').value;
+            const status = document.getElementById('statusFilter').value;
+            
+            let url = `/pet/list?page=${currentPage}&size=${pageSize}`;
+            if (breed) url += `&breed=${encodeURIComponent(breed)}`;
+            if (status !== '') url += `&adoptStatus=${status}`;
+            
+            const res = await api.get(url);
+            if (res.code === 200) {
+                let { list, total } = res.data;
+                
+                // 前端年龄筛选
+                if (ageRange) {
+                    const [minAge, maxAge] = ageRange.split('-').map(Number);
+                    list = list.filter(pet => pet.age >= minAge && pet.age < maxAge);
+                }
+                
+                if (list.length === 0) {
+                    document.getElementById('petList').innerHTML = `
+                        <div class="col-12 empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 21C16.9706 21 21 16.9706 21 12C21 7.02944 16.9706 3 12 3C7.02944 3 3 7.02944 3 12C3 16.9706 7.02944 21 12 21Z"/>
+                                <path d="M9 10H9.01M15 10H15.01M8 14C8.5 15.5 10 17 12 17C14 17 15.5 15.5 16 14"/>
+                            </svg>
+                            <h4>暂无符合条件的宠物</h4>
+                            <p>试试调整筛选条件吧</p>
+                        </div>
+                    `;
+                    document.getElementById('pagination').innerHTML = '';
+                } else {
+                    document.getElementById('petList').innerHTML = list.map(pet => `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card pet-card" onclick="location.href='pet-detail.html?id=${pet.id}'" style="cursor:pointer">
+                                <div class="card-img-wrapper">
+                                    <img src="${getImageUrl(pet.photo) || 'img/default-pet.svg'}" class="card-img-top" alt="${pet.name}" onerror="this.src='img/default-pet.svg'">
+                                    <span class="badge-status ${pet.adoptStatus === 0 ? 'badge-available' : 'badge-adopted'}">
+                                        ${pet.adoptStatus === 0 ? '待领养' : '已领养'}
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    <h5 class="card-title">${pet.name}</h5>
+                                    <div class="pet-info">
+                                        <span>🏷️ ${pet.breed}</span>
+                                        <span>📅 ${pet.age}岁</span>
+                                        <span>${pet.gender === '公' ? '♂️' : '♀️'} ${pet.gender}</span>
+                                    </div>
+                                    <p class="text-muted small mb-0">${pet.description || '这是一只可爱的小宠物，等待你的领养~'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+                    renderPagination(total);
+                }
+            }
+        }
+
+        function renderPagination(total) {
+            const totalPages = Math.ceil(total / pageSize);
+            if (totalPages <= 1) {
+                document.getElementById('pagination').innerHTML = '';
+                return;
+            }
+            
+            let html = `
+                <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="goPage(${currentPage - 1})">上一页</a>
+                </li>
+            `;
+            
+            for (let i = 1; i <= totalPages; i++) {
+                html += `
+                    <li class="page-item ${currentPage === i ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="goPage(${i})">${i}</a>
+                    </li>
+                `;
+            }
+            
+            html += `
+                <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                    <a class="page-link" href="#" onclick="goPage(${currentPage + 1})">下一页</a>
+                </li>
+            `;
+            
+            document.getElementById('pagination').innerHTML = html;
+        }
+
+        function goPage(page) {
+            currentPage = page;
+            loadPets();
+            window.scrollTo({ top: 500, behavior: 'smooth' });
+        }
+
+        async function loadBreeds() {
+            const res = await api.get('/pet/all');
+            if (res.code === 200) {
+                allBreeds = [...new Set(res.data.map(p => p.breed))];
+                document.getElementById('breedFilter').innerHTML = 
+                    '<option value="">全部品种</option>' + 
+                    allBreeds.map(b => `<option value="${b}">${b}</option>`).join('');
+            }
+        }
+
+        // 加载用户偏好
+        async function loadUserPreference() {
+            const user = getUser();
+            if (!user) {
+                // 未登录用户不显示推荐板块
+                document.getElementById('recommendSection').style.display = 'none';
+                return;
+            }
+
+            try {
+                const res = await api.get('/preference/my');
+                if (res.code === 200) {
+                    currentPreference = res.data;
+                    hasPreference = currentPreference && (
+                        (currentPreference.preferredBreeds && currentPreference.preferredBreeds !== '') ||
+                        currentPreference.minAge !== null ||
+                        currentPreference.maxAge !== null ||
+                        (currentPreference.preferredGender && currentPreference.preferredGender !== '') ||
+                        (currentPreference.preferredHealth && currentPreference.preferredHealth !== '')
+                    );
+                    
+                    // 显示推荐板块
+                    document.getElementById('recommendSection').style.display = 'block';
+                    
+                    if (hasPreference) {
+                        document.getElementById('recommendTitle').textContent = '为你推荐';
+                        document.getElementById('editPreferenceBtn').style.display = 'inline-block';
+                    } else {
+                        document.getElementById('recommendTitle').textContent = '热门宠物';
+                        document.getElementById('editPreferenceBtn').style.display = 'none';
+                    }
+                    
+                    // 加载推荐宠物
+                    loadRecommendations();
+                }
+            } catch (e) {
+                console.error('加载偏好失败:', e);
+            }
+        }
+
+        // 加载推荐宠物
+        async function loadRecommendations() {
+            const user = getUser();
+            if (!user) return;
+
+            try {
+                const res = await api.get('/preference/recommend');
+                if (res.code === 200) {
+                    const pets = res.data;
+                    
+                    if (pets.length === 0) {
+                        document.getElementById('recommendList').innerHTML = `
+                            <div class="col-12 empty-recommend">
+                                <div class="empty-icon">🐾</div>
+                                <h4>暂无推荐宠物</h4>
+                                <p>暂时没有符合条件的宠物</p>
+                                ${!hasPreference ? '<button class="btn-set-preference" onclick="openPreferenceModal()">设置偏好</button>' : ''}
+                            </div>
+                        `;
+                    } else {
+                        document.getElementById('recommendList').innerHTML = pets.map((pet, index) => {
+                            const matchScore = pet.matchScore || 0;
+                            const isHot = !hasPreference || matchScore === 0;
+                            
+                            return `
+                                <div class="col-md-6 col-lg-3">
+                                    <div class="recommend-card" onclick="location.href='pet-detail.html?id=${pet.id}'" style="cursor:pointer">
+                                        <div class="card-img-wrapper">
+                                            <img src="${getImageUrl(pet.photo) || 'img/default-pet.svg'}" alt="${pet.name}" onerror="this.src='img/default-pet.svg'">
+                                            ${isHot ? '<span class="hot-badge">热门</span>' : ''}
+                                            ${!isHot ? `<span class="match-badge">${matchScore}%</span>' : ''}
+                                        </div>
+                                        <div class="card-body">
+                                            <h5 class="card-title">${pet.name}</h5>
+                                            <div class="pet-info">
+                                                <span>🏷️ ${pet.breed}</span>
+                                                <span>📅 ${pet.age}岁</span>
+                                                <span>${pet.gender === '公' ? '♂️' : '♀️'} ${pet.gender}</span>
+                                            </div>
+                                            ${!isHot ? `
+                                                <div class="match-progress-container">
+                                                    <div class="match-progress-label">
+                                                        <span class="label-text">匹配度</span>
+                                                        <span class="label-value">${matchScore}%</span>
+                                                    </div>
+                                                    <div class="match-progress-bar">
+                                                        <div class="match-progress-fill" style="width: ${matchScore}%"></div>
+                                                    </div>
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+            } catch (e) {
+                console.error('加载推荐失败:', e);
+            }
+        }
+
+        // 检查是否需要显示首次登录弹窗
+        async function checkFirstLoginPreference() {
+            const user = getUser();
+            if (!user) return;
+
+            // 检查localStorage中是否已经显示过偏好设置
+            const hasShownPreference = localStorage.getItem('hasShownPreference');
+            if (hasShownPreference === 'true') return;
+
+            try {
+                const res = await api.get('/preference/my');
+                if (res.code === 200) {
+                    const pref = res.data;
+                    const hasAnyPreference = pref && (
+                        (pref.preferredBreeds && pref.preferredBreeds !== '') ||
+                        pref.minAge !== null ||
+                        pref.maxAge !== null ||
+                        (pref.preferredGender && pref.preferredGender !== '') ||
+                        (pref.preferredHealth && pref.preferredHealth !== '')
+                    );
+
+                    if (!hasAnyPreference) {
+                        // 没有设置过偏好，显示弹窗
+                        setTimeout(() => {
+                            openPreferenceModal(true);
+                        }, 500);
+                    }
+                }
+            } catch (e) {
+                console.error('检查偏好失败:', e);
+            }
+        }
+
+        // 打开偏好设置弹窗
+        function openPreferenceModal(isFirstTime = false) {
+            const modal = document.getElementById('preferenceModal');
+            const title = document.getElementById('preferenceModalTitle');
+            
+            if (isFirstTime) {
+                title.textContent = '欢迎！设置你的偏好';
+            } else {
+                title.textContent = '编辑偏好设置';
+            }
+
+            // 初始化品种多选框
+            renderBreedCheckboxes();
+
+            // 填充现有偏好
+            if (currentPreference) {
+                // 品种
+                if (currentPreference.preferredBreeds) {
+                    const selectedBreeds = currentPreference.preferredBreeds.split(',');
+                    selectedBreeds.forEach(breed => {
+                        const checkbox = document.querySelector(`input[data-breed="${breed}"]`);
+                        if (checkbox) {
+                            checkbox.checked = true;
+                            checkbox.closest('.breed-checkbox').classList.add('checked');
+                        }
+                    });
+                }
+
+                // 年龄
+                if (currentPreference.minAge !== null) {
+                    document.getElementById('minAgeSlider').value = currentPreference.minAge;
+                }
+                if (currentPreference.maxAge !== null) {
+                    document.getElementById('maxAgeSlider').value = currentPreference.maxAge;
+                }
+                updateAgeDisplay();
+
+                // 性别
+                if (currentPreference.preferredGender) {
+                    const genderRadio = document.querySelector(`input[name="preferredGender"][value="${currentPreference.preferredGender}"]`);
+                    if (genderRadio) {
+                        genderRadio.checked = true;
+                        updateRadioSelection('genderRadioGroup', currentPreference.preferredGender);
+                    }
+                }
+
+                // 健康状态
+                if (currentPreference.preferredHealth) {
+                    const healthRadio = document.querySelector(`input[name="preferredHealth"][value="${currentPreference.preferredHealth}"]`);
+                    if (healthRadio) {
+                        healthRadio.checked = true;
+                        updateRadioSelection('healthRadioGroup', currentPreference.preferredHealth);
+                    }
+                }
+            }
+
+            modal.classList.add('show');
+        }
+
+        // 关闭偏好设置弹窗
+        function closePreferenceModal() {
+            const modal = document.getElementById('preferenceModal');
+            modal.classList.remove('show');
+            
+            // 标记为已显示过
+            localStorage.setItem('hasShownPreference', 'true');
+        }
+
+        // 渲染品种多选框
+        function renderBreedCheckboxes() {
+            const container = document.getElementById('breedCheckboxes');
+            container.innerHTML = allBreeds.map(breed => `
+                <label class="breed-checkbox">
+                    <input type="checkbox" data-breed="${breed}" value="${breed}" onchange="toggleBreedCheckbox(this)">
+                    <span>${breed}</span>
+                </label>
+            `).join('');
+        }
+
+        // 切换品种多选框状态
+        function toggleBreedCheckbox(checkbox) {
+            const label = checkbox.closest('.breed-checkbox');
+            if (checkbox.checked) {
+                label.classList.add('checked');
+            } else {
+                label.classList.remove('checked');
+            }
+        }
+
+        // 更新年龄显示
+        function updateAgeDisplay() {
+            const minSlider = document.getElementById('minAgeSlider');
+            const maxSlider = document.getElementById('maxAgeSlider');
+            let minVal = parseInt(minSlider.value);
+            let maxVal = parseInt(maxSlider.value);
+
+            // 确保最小值不大于最大值
+            if (minVal > maxVal) {
+                [minVal, maxVal] = [maxVal, minVal];
+                minSlider.value = minVal;
+                maxSlider.value = maxVal;
+            }
+
+            document.getElementById('minAgeDisplay').textContent = minVal;
+            document.getElementById('maxAgeDisplay').textContent = maxVal;
+        }
+
+        // 更新单选按钮选中状态
+        function updateRadioSelection(groupId, value) {
+            const group = document.getElementById(groupId);
+            const options = group.querySelectorAll('.radio-option');
+            options.forEach(opt => {
+                if (opt.dataset.value === value) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+        }
+
+        // 保存偏好设置
+        async function savePreference() {
+            // 获取选中的品种
+            const selectedBreeds = [];
+            document.querySelectorAll('#breedCheckboxes input:checked').forEach(cb => {
+                selectedBreeds.push(cb.value);
+            });
+
+            // 获取年龄范围
+            const minAge = parseInt(document.getElementById('minAgeSlider').value);
+            const maxAge = parseInt(document.getElementById('maxAgeSlider').value);
+
+            // 获取性别
+            const preferredGender = document.querySelector('input[name="preferredGender"]:checked').value;
+
+            // 获取健康状态
+            const preferredHealth = document.querySelector('input[name="preferredHealth"]:checked').value;
+
+            const data = {
+                preferredBreeds: selectedBreeds.join(','),
+                minAge: minAge,
+                maxAge: maxAge,
+                preferredGender: preferredGender,
+                preferredHealth: preferredHealth
+            };
+
+            try {
+                const res = await api.post('/preference/save', data);
+                if (res.code === 200) {
+                    toast.success('偏好设置保存成功');
+                    closePreferenceModal();
+                    // 重新加载偏好和推荐
+                    await loadUserPreference();
+                } else {
+                    toast.error(res.msg);
+                }
+            } catch (e) {
+                toast.error('保存失败，请稍后重试');
+            }
+        }
+
+        // 初始化单选按钮点击事件
+        function initRadioGroups() {
+            // 性别单选组
+            document.querySelectorAll('#genderRadioGroup .radio-option').forEach(opt => {
+                opt.addEventListener('click', function() {
+                    const value = this.dataset.value;
+                    const radio = this.querySelector('input');
+                    radio.checked = true;
+                    updateRadioSelection('genderRadioGroup', value);
+                });
+            });
+
+            // 健康状态单选组
+            document.querySelectorAll('#healthRadioGroup .radio-option').forEach(opt => {
+                opt.addEventListener('click', function() {
+                    const value = this.dataset.value;
+                    const radio = this.querySelector('input');
+                    radio.checked = true;
+                    updateRadioSelection('healthRadioGroup', value);
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadCarousel();
+            loadBreeds();
+            loadPets();
+            loadUserPreference();
+            checkFirstLoginPreference();
+            initRadioGroups();
+        });
+
+        function toggleUserMenu(btn) {
+            btn.nextElementSibling.classList.toggle('show');
+        }
+        
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-dropdown')) {
+                document.querySelectorAll('.user-dropdown .dropdown-menu').forEach(m => m.classList.remove('show'));
+            }
+        });
+
+        // 点击弹窗外部关闭
+        document.getElementById('preferenceModal').addEventListener('click', (e) => {
+            if (e.target.id === 'preferenceModal') {
+                closePreferenceModal();
+            }
+        });
+    </script>
+</body>
+</html>

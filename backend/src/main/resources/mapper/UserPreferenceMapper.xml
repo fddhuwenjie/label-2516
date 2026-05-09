@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petadopt.mapper.UserPreferenceMapper">
+    <resultMap id="BaseResultMap" type="com.petadopt.entity.UserPreference">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="preferred_breeds" property="preferredBreeds"/>
+        <result column="min_age" property="minAge"/>
+        <result column="max_age" property="maxAge"/>
+        <result column="preferred_gender" property="preferredGender"/>
+        <result column="preferred_health" property="preferredHealth"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT * FROM user_preference WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user_preference(user_id, preferred_breeds, min_age, max_age, preferred_gender, preferred_health, create_time, update_time)
+        VALUES(#{userId}, #{preferredBreeds}, #{minAge}, #{maxAge}, #{preferredGender}, #{preferredHealth}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE user_preference
+        <set>
+            <if test="preferredBreeds != null">preferred_breeds = #{preferredBreeds},</if>
+            <if test="minAge != null">min_age = #{minAge},</if>
+            <if test="maxAge != null">max_age = #{maxAge},</if>
+            <if test="preferredGender != null">preferred_gender = #{preferredGender},</if>
+            <if test="preferredHealth != null">preferred_health = #{preferredHealth},</if>
+            update_time = NOW()
+        </set>
+        WHERE user_id = #{userId}
+    </update>
+</mapper>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+       http://www.springframework.org/schema/beans/spring-beans.xsd
+       http://www.springframework.org/schema/context
+       http://www.springframework.org/schema/context/spring-context.xsd
+       http://www.springframework.org/schema/mvc
+       http://www.springframework.org/schema/mvc/spring-mvc.xsd">
+
+    <context:component-scan base-package="com.petadopt.controller"/>
+    <mvc:annotation-driven>
+        <mvc:message-converters>
+            <bean class="org.springframework.http.converter.StringHttpMessageConverter">
+                <property name="defaultCharset" value="UTF-8"/>
+            </bean>
+            <bean class="org.springframework.http.converter.json.MappingJackson2HttpMessageConverter">
+                <property name="defaultCharset" value="UTF-8"/>
+                <property name="supportedMediaTypes">
+                    <list>
+                        <value>application/json;charset=UTF-8</value>
+                        <value>text/json;charset=UTF-8</value>
+                    </list>
+                </property>
+            </bean>
+        </mvc:message-converters>
+    </mvc:annotation-driven>
+
+    <mvc:resources mapping="/static/**" location="/static/"/>
+    <mvc:resources mapping="/uploads/**" location="/uploads/"/>
+
+    <bean id="multipartResolver" class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
+        <property name="maxUploadSize" value="10485760"/>
+        <property name="defaultEncoding" value="UTF-8"/>
+    </bean>
+
+    <mvc:cors>
+        <mvc:mapping path="/**" allowed-origin-patterns="*" allowed-methods="GET,POST,PUT,DELETE,OPTIONS" allowed-headers="*" allow-credentials="true"/>
+    </mvc:cors>
+
+    <!-- 拦截器配置 -->
+    <mvc:interceptors>
+        <!-- 普通用户身份验证拦截器 -->
+        <mvc:interceptor>
+            <mvc:mapping path="/adopt/**"/>
+            <mvc:mapping path="/user/update"/>
+            <mvc:mapping path="/preference/**"/>
+            <mvc:exclude-mapping path="/user/login"/>
+            <mvc:exclude-mapping path="/user/register"/>
+            <bean class="com.petadopt.config.AuthInterceptor"/>
+        </mvc:interceptor>
+        <!-- 管理员权限拦截器 -->
+        <mvc:interceptor>
+            <mvc:mapping path="/user/list"/>
+            <mvc:mapping path="/user/status/**"/>
+            <mvc:mapping path="/user/reset/**"/>
+            <mvc:mapping path="/pet/add"/>
+            <mvc:mapping path="/pet/update"/>
+            <mvc:mapping path="/pet/delete/**"/>
+            <mvc:mapping path="/adopt/list"/>
+            <mvc:mapping path="/adopt/audit/**"/>
+            <bean class="com.petadopt.config.AdminInterceptor"/>
+        </mvc:interceptor>
+    </mvc:interceptors>
+</beans>

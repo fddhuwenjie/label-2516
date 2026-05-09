@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的申请 - PetAdopt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">🐾 PetAdopt</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">首页</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="my-adopts.html">我的申请</a></li>
+                    <li class="nav-item"><a class="nav-link" href="profile.html">个人中心</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <div id="userDropdown" class="user-dropdown">
+                        <button class="dropdown-toggle" onclick="toggleUserMenu(this)">
+                            <span id="userInfo"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="#" class="dropdown-item" onclick="logout()">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="mb-4">
+            <h2 class="fw-bold mb-1">我的领养申请</h2>
+            <p class="text-muted">查看您的所有领养申请记录</p>
+        </div>
+
+        <div class="row g-4" id="adoptList"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        function getStatusInfo(status) {
+            const map = {
+                0: { class: 'bg-warning', text: '⏳ 待审核', desc: '您的申请正在审核中' },
+                1: { class: 'bg-success', text: '✅ 已通过', desc: '恭喜！您的申请已通过' },
+                2: { class: 'bg-danger', text: '❌ 已驳回', desc: '很遗憾，您的申请未通过' }
+            };
+            return map[status] || map[0];
+        }
+
+        async function loadAdopts() {
+            const user = getUser();
+            if (!user) return;
+            
+            try {
+                const res = await api.get(`/adopt/user/${user.id}?page=1&size=50`);
+                if (res.code === 200) {
+                    const list = res.data?.list || [];
+                    
+                    if (list.length === 0) {
+                        showEmptyState();
+                        return;
+                    }
+
+                    document.getElementById('adoptList').innerHTML = list.map(a => {
+                        const status = getStatusInfo(a.status);
+                        return `
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <div class="d-flex gap-3 mb-3">
+                                            <img src="${getImageUrl(a.petPhoto) || 'img/default-pet.svg'}" 
+                                                 onerror="this.src='img/default-pet.svg'"
+                                                 style="width: 80px; height: 80px; object-fit: cover; border-radius: 12px;">
+                                            <div>
+                                                <h5 class="fw-bold mb-1">${a.petName}</h5>
+                                                <span class="badge ${status.class}">${status.text}</span>
+                                            </div>
+                                        </div>
+                                        <p class="text-muted small mb-2">${status.desc}</p>
+                                        <div class="small text-muted">
+                                            <div class="mb-1"><strong>申请理由：</strong>${a.reason || '-'}</div>
+                                            <div class="mb-1"><strong>申请时间：</strong>${new Date(a.applyTime).toLocaleDateString()}</div>
+                                            ${a.remark ? `<div><strong>审核备注：</strong>${a.remark}</div>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    showEmptyState();
+                }
+            } catch (e) {
+                console.error(e);
+                showEmptyState();
+            }
+        }
+
+        function showEmptyState() {
+            document.getElementById('adoptList').innerHTML = `
+                <div class="col-12 text-center py-5">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">📋</div>
+                    <h4 class="fw-bold text-dark mb-2">暂无申请记录</h4>
+                    <p class="text-muted mb-4">去首页看看有没有喜欢的宠物吧</p>
+                    <a href="index.html" class="btn btn-primary">浏览宠物</a>
+                </div>
+            `;
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireLogin()) return;
+            checkAuth();
+            loadAdopts();
+        });
+
+        function toggleUserMenu(btn) {
+            btn.nextElementSibling.classList.toggle('show');
+        }
+        
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-dropdown')) {
+                document.querySelectorAll('.user-dropdown .dropdown-menu').forEach(m => m.classList.remove('show'));
+            }
+        });
+    </script>
+</body>
+</html>

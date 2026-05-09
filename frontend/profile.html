@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人中心 - PetAdopt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">🐾 PetAdopt</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">首页</a></li>
+                    <li class="nav-item"><a class="nav-link" href="my-adopts.html">我的申请</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="profile.html">个人中心</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <div id="userDropdown" class="user-dropdown">
+                        <button class="dropdown-toggle" onclick="toggleUserMenu(this)">
+                            <span id="userInfo"></span>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="#" class="dropdown-item" onclick="logout()">退出登录</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <!-- 偏好设置卡片 -->
+        <div class="preference-card" id="preferenceCard">
+            <div class="preference-card-header">
+                <h5>领养偏好设置</h5>
+                <button class="btn btn-outline-primary btn-sm" onclick="openPreferenceModal()">编辑偏好</button>
+            </div>
+            <div id="preferenceSummary">
+                <div class="preference-not-set">还没有设置领养偏好，点击"编辑偏好"开始设置</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-lg-3 text-center border-end d-flex flex-column justify-content-center">
+                        <div style="width: 100px; height: 100px; background: var(--gradient); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2.5rem; color: #fff;">
+                            👤
+                        </div>
+                        <h4 class="fw-bold mb-1" id="displayName"></h4>
+                        <p class="text-muted mb-3">普通用户</p>
+                        <a href="my-adopts.html" class="btn btn-outline-primary btn-sm">查看我的申请</a>
+                    </div>
+                    <div class="col-lg-9 ps-lg-4">
+                        <!-- 编辑个人信息 -->
+                        <div class="mb-4">
+                            <h5 class="fw-bold mb-4">编辑个人信息</h5>
+                            <form id="profileForm">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">用户名</label>
+                                        <input type="text" class="form-control" id="username" readonly style="background: var(--light);">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">手机号</label>
+                                        <input type="tel" class="form-control" id="phone" placeholder="请输入手机号">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">邮箱</label>
+                                        <input type="email" class="form-control" id="email" placeholder="请输入邮箱">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">保存信息</button>
+                            </form>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <!-- 修改密码 -->
+                        <div>
+                            <h5 class="fw-bold mb-4">修改密码</h5>
+                            <form id="passwordForm">
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">原密码</label>
+                                        <input type="password" class="form-control" id="oldPassword" placeholder="请输入原密码">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">新密码</label>
+                                        <input type="password" class="form-control" id="newPassword" placeholder="请输入新密码">
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">确认新密码</label>
+                                        <input type="password" class="form-control" id="confirmPassword" placeholder="请再次输入新密码">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">修改密码</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 偏好设置弹窗 -->
+    <div class="preference-modal-overlay" id="preferenceModal">
+        <div class="preference-modal">
+            <div class="preference-modal-header">
+                <h4 id="preferenceModalTitle">编辑偏好设置</h4>
+                <button class="preference-modal-close" onclick="closePreferenceModal()">&times;</button>
+            </div>
+            <div class="preference-modal-body">
+                <!-- 品种多选 -->
+                <div class="preference-section">
+                    <label>喜欢的品种（可多选）</label>
+                    <div class="breed-checkboxes" id="breedCheckboxes"></div>
+                    <div class="form-text">选择你喜欢的宠物品种，我们会优先推荐</div>
+                </div>
+
+                <!-- 年龄范围 -->
+                <div class="preference-section">
+                    <label>期望的年龄范围</label>
+                    <div class="age-slider-container">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>最小年龄: <span id="minAgeDisplay">0</span>岁</span>
+                                <span>最大年龄: <span id="maxAgeDisplay">10</span>岁</span>
+                            </div>
+                            <div class="d-flex gap-3">
+                                <div class="flex-1">
+                                    <input type="range" class="age-slider" id="minAgeSlider" min="0" max="15" value="0" oninput="updateAgeDisplay()">
+                                </div>
+                                <div class="flex-1">
+                                    <input type="range" class="age-slider" id="maxAgeSlider" min="0" max="15" value="10" oninput="updateAgeDisplay()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 性别偏好 -->
+                <div class="preference-section">
+                    <label>性别偏好</label>
+                    <div class="radio-group" id="genderRadioGroup">
+                        <label class="radio-option" data-value="">
+                            <input type="radio" name="preferredGender" value="" checked>
+                            <span>不限</span>
+                        </label>
+                        <label class="radio-option" data-value="公">
+                            <input type="radio" name="preferredGender" value="公">
+                            <span>公</span>
+                        </label>
+                        <label class="radio-option" data-value="母">
+                            <input type="radio" name="preferredGender" value="母">
+                            <span>母</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 健康状态 -->
+                <div class="preference-section">
+                    <label>健康状态偏好</label>
+                    <div class="radio-group" id="healthRadioGroup">
+                        <label class="radio-option" data-value="">
+                            <input type="radio" name="preferredHealth" value="" checked>
+                            <span>不限</span>
+                        </label>
+                        <label class="radio-option" data-value="健康">
+                            <input type="radio" name="preferredHealth" value="健康">
+                            <span>健康</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="preference-modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closePreferenceModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="savePreference()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        let allBreeds = [];
+        let currentPreference = null;
+
+        async function loadProfile() {
+            const user = getUser();
+            const res = await api.get(`/user/${user.id}`);
+            if (res.code === 200) {
+                document.getElementById('username').value = res.data.username;
+                document.getElementById('displayName').textContent = res.data.username;
+                document.getElementById('phone').value = res.data.phone || '';
+                document.getElementById('email').value = res.data.email || '';
+            }
+        }
+
+        // 加载品种列表
+        async function loadBreeds() {
+            const res = await api.get('/pet/all');
+            if (res.code === 200) {
+                allBreeds = [...new Set(res.data.map(p => p.breed))];
+            }
+        }
+
+        // 加载用户偏好
+        async function loadUserPreference() {
+            try {
+                const res = await api.get('/preference/my');
+                if (res.code === 200) {
+                    currentPreference = res.data;
+                    renderPreferenceSummary();
+                }
+            } catch (e) {
+                console.error('加载偏好失败:', e);
+            }
+        }
+
+        // 渲染偏好摘要
+        function renderPreferenceSummary() {
+            const container = document.getElementById('preferenceSummary');
+            
+            if (!currentPreference) {
+                container.innerHTML = '<div class="preference-not-set">还没有设置领养偏好，点击"编辑偏好"开始设置</div>';
+                return;
+            }
+
+            const hasBreeds = currentPreference.preferredBreeds && currentPreference.preferredBreeds !== '';
+            const hasAge = currentPreference.minAge !== null || currentPreference.maxAge !== null;
+            const hasGender = currentPreference.preferredGender && currentPreference.preferredGender !== '';
+            const hasHealth = currentPreference.preferredHealth && currentPreference.preferredHealth !== '';
+
+            if (!hasBreeds && !hasAge && !hasGender && !hasHealth) {
+                container.innerHTML = '<div class="preference-not-set">还没有设置领养偏好，点击"编辑偏好"开始设置</div>';
+                return;
+            }
+
+            let html = '<div class="preference-summary">';
+            
+            if (hasBreeds) {
+                html += `
+                    <div class="preference-summary-item">
+                        <span class="label">偏好品种</span>
+                        <span class="value">${currentPreference.preferredBreeds}</span>
+                    </div>
+                `;
+            }
+
+            if (hasAge) {
+                const minAge = currentPreference.minAge !== null ? currentPreference.minAge : 0;
+                const maxAge = currentPreference.maxAge !== null ? currentPreference.maxAge : '不限';
+                html += `
+                    <div class="preference-summary-item">
+                        <span class="label">年龄范围</span>
+                        <span class="value">${minAge}岁 - ${maxAge}岁</span>
+                    </div>
+                `;
+            }
+
+            if (hasGender) {
+                html += `
+                    <div class="preference-summary-item">
+                        <span class="label">性别偏好</span>
+                        <span class="value">${currentPreference.preferredGender}</span>
+                    </div>
+                `;
+            }
+
+            if (hasHealth) {
+                html += `
+                    <div class="preference-summary-item">
+                        <span class="label">健康状态</span>
+                        <span class="value">${currentPreference.preferredHealth}</span>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // 打开偏好设置弹窗
+        function openPreferenceModal() {
+            const modal = document.getElementById('preferenceModal');
+
+            // 初始化品种多选框
+            renderBreedCheckboxes();
+
+            // 填充现有偏好
+            if (currentPreference) {
+                // 品种
+                if (currentPreference.preferredBreeds) {
+                    const selectedBreeds = currentPreference.preferredBreeds.split(',');
+                    selectedBreeds.forEach(breed => {
+                        const checkbox = document.querySelector(`input[data-breed="${breed}"]`);
+                        if (checkbox) {
+                            checkbox.checked = true;
+                            checkbox.closest('.breed-checkbox').classList.add('checked');
+                        }
+                    });
+                }
+
+                // 年龄
+                if (currentPreference.minAge !== null) {
+                    document.getElementById('minAgeSlider').value = currentPreference.minAge;
+                }
+                if (currentPreference.maxAge !== null) {
+                    document.getElementById('maxAgeSlider').value = currentPreference.maxAge;
+                }
+                updateAgeDisplay();
+
+                // 性别
+                if (currentPreference.preferredGender) {
+                    const genderRadio = document.querySelector(`input[name="preferredGender"][value="${currentPreference.preferredGender}"]`);
+                    if (genderRadio) {
+                        genderRadio.checked = true;
+                        updateRadioSelection('genderRadioGroup', currentPreference.preferredGender);
+                    }
+                }
+
+                // 健康状态
+                if (currentPreference.preferredHealth) {
+                    const healthRadio = document.querySelector(`input[name="preferredHealth"][value="${currentPreference.preferredHealth}"]`);
+                    if (healthRadio) {
+                        healthRadio.checked = true;
+                        updateRadioSelection('healthRadioGroup', currentPreference.preferredHealth);
+                    }
+                }
+            }
+
+            modal.classList.add('show');
+        }
+
+        // 关闭偏好设置弹窗
+        function closePreferenceModal() {
+            const modal = document.getElementById('preferenceModal');
+            modal.classList.remove('show');
+        }
+
+        // 渲染品种多选框
+        function renderBreedCheckboxes() {
+            const container = document.getElementById('breedCheckboxes');
+            container.innerHTML = allBreeds.map(breed => `
+                <label class="breed-checkbox">
+                    <input type="checkbox" data-breed="${breed}" value="${breed}" onchange="toggleBreedCheckbox(this)">
+                    <span>${breed}</span>
+                </label>
+            `).join('');
+        }
+
+        // 切换品种多选框状态
+        function toggleBreedCheckbox(checkbox) {
+            const label = checkbox.closest('.breed-checkbox');
+            if (checkbox.checked) {
+                label.classList.add('checked');
+            } else {
+                label.classList.remove('checked');
+            }
+        }
+
+        // 更新年龄显示
+        function updateAgeDisplay() {
+            const minSlider = document.getElementById('minAgeSlider');
+            const maxSlider = document.getElementById('maxAgeSlider');
+            let minVal = parseInt(minSlider.value);
+            let maxVal = parseInt(maxSlider.value);
+
+            // 确保最小值不大于最大值
+            if (minVal > maxVal) {
+                [minVal, maxVal] = [maxVal, minVal];
+                minSlider.value = minVal;
+                maxSlider.value = maxVal;
+            }
+
+            document.getElementById('minAgeDisplay').textContent = minVal;
+            document.getElementById('maxAgeDisplay').textContent = maxVal;
+        }
+
+        // 更新单选按钮选中状态
+        function updateRadioSelection(groupId, value) {
+            const group = document.getElementById(groupId);
+            const options = group.querySelectorAll('.radio-option');
+            options.forEach(opt => {
+                if (opt.dataset.value === value) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+        }
+
+        // 保存偏好设置
+        async function savePreference() {
+            // 获取选中的品种
+            const selectedBreeds = [];
+            document.querySelectorAll('#breedCheckboxes input:checked').forEach(cb => {
+                selectedBreeds.push(cb.value);
+            });
+
+            // 获取年龄范围
+            const minAge = parseInt(document.getElementById('minAgeSlider').value);
+            const maxAge = parseInt(document.getElementById('maxAgeSlider').value);
+
+            // 获取性别
+            const preferredGender = document.querySelector('input[name="preferredGender"]:checked').value;
+
+            // 获取健康状态
+            const preferredHealth = document.querySelector('input[name="preferredHealth"]:checked').value;
+
+            const data = {
+                preferredBreeds: selectedBreeds.join(','),
+                minAge: minAge,
+                maxAge: maxAge,
+                preferredGender: preferredGender,
+                preferredHealth: preferredHealth
+            };
+
+            try {
+                const res = await api.post('/preference/save', data);
+                if (res.code === 200) {
+                    toast.success('偏好设置保存成功');
+                    closePreferenceModal();
+                    // 重新加载偏好
+                    await loadUserPreference();
+                } else {
+                    toast.error(res.msg);
+                }
+            } catch (e) {
+                toast.error('保存失败，请稍后重试');
+            }
+        }
+
+        // 初始化单选按钮点击事件
+        function initRadioGroups() {
+            // 性别单选组
+            document.querySelectorAll('#genderRadioGroup .radio-option').forEach(opt => {
+                opt.addEventListener('click', function() {
+                    const value = this.dataset.value;
+                    const radio = this.querySelector('input');
+                    radio.checked = true;
+                    updateRadioSelection('genderRadioGroup', value);
+                });
+            });
+
+            // 健康状态单选组
+            document.querySelectorAll('#healthRadioGroup .radio-option').forEach(opt => {
+                opt.addEventListener('click', function() {
+                    const value = this.dataset.value;
+                    const radio = this.querySelector('input');
+                    radio.checked = true;
+                    updateRadioSelection('healthRadioGroup', value);
+                });
+            });
+        }
+
+        // 保存个人信息
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const phone = document.getElementById('phone').value;
+            const email = document.getElementById('email').value;
+            
+            if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+                toast.error('请输入正确的11位手机号');
+                return;
+            }
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                toast.error('请输入正确的邮箱格式');
+                return;
+            }
+            
+            const user = getUser();
+            const data = {
+                id: user.id,
+                username: document.getElementById('username').value,
+                phone: phone,
+                email: email,
+                status: 1
+            };
+            const res = await api.put('/user/update', data);
+            if (res.code === 200) {
+                toast.success('信息保存成功');
+            } else {
+                toast.error(res.msg);
+            }
+        });
+
+        // 修改密码
+        document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!oldPassword) {
+                toast.error('请输入原密码');
+                return;
+            }
+            if (!newPassword) {
+                toast.error('请输入新密码');
+                return;
+            }
+            if (newPassword.length < 6) {
+                toast.error('新密码长度至少6位');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                toast.error('两次密码输入不一致');
+                return;
+            }
+            
+            const user = getUser();
+            const data = {
+                id: user.id,
+                username: document.getElementById('username').value,
+                oldPassword: md5(oldPassword),
+                password: md5(newPassword),
+                status: 1
+            };
+            const res = await api.put('/user/update', data);
+            if (res.code === 200) {
+                toast.success('密码修改成功，请重新登录');
+                setTimeout(() => {
+                    localStorage.removeItem('user');
+                    window.location.href = '/login.html';
+                }, 1500);
+            } else {
+                toast.error(res.msg);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireLogin()) return;
+            checkAuth();
+            loadProfile();
+            loadBreeds();
+            loadUserPreference();
+            initRadioGroups();
+        });
+
+        function toggleUserMenu(btn) {
+            btn.nextElementSibling.classList.toggle('show');
+        }
+        
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.user-dropdown')) {
+                document.querySelectorAll('.user-dropdown .dropdown-menu').forEach(m => m.classList.remove('show'));
+            }
+        });
+
+        // 点击弹窗外部关闭
+        document.getElementById('preferenceModal').addEventListener('click', (e) => {
+            if (e.target.id === 'preferenceModal') {
+                closePreferenceModal();
+            }
+        });
+    </script>
+</body>
+</html>
