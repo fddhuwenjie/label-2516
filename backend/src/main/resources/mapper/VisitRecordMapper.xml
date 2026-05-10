@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petadopt.mapper.VisitRecordMapper">
+    <resultMap id="BaseResultMap" type="com.petadopt.entity.VisitRecord">
+        <id column="id" property="id"/>
+        <result column="visit_task_id" property="visitTaskId"/>
+        <result column="adopt_id" property="adoptId"/>
+        <result column="pet_health" property="petHealth"/>
+        <result column="care_score" property="careScore"/>
+        <result column="remark" property="remark"/>
+        <result column="visit_time" property="visitTime"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT * FROM visit_record WHERE id = #{id}
+    </select>
+
+    <select id="findByVisitTaskId" resultMap="BaseResultMap">
+        SELECT * FROM visit_record WHERE visit_task_id = #{visitTaskId}
+    </select>
+
+    <select id="findByAdoptId" resultMap="BaseResultMap">
+        SELECT * FROM visit_record WHERE adopt_id = #{adoptId} ORDER BY visit_time DESC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO visit_record(visit_task_id, adopt_id, pet_health, care_score, remark)
+        VALUES(#{visitTaskId}, #{adoptId}, #{petHealth}, #{careScore}, #{remark})
+    </insert>
+
+    <select id="findByPetId" resultMap="BaseResultMap">
+        SELECT vr.* FROM visit_record vr
+        JOIN visit_task vt ON vr.visit_task_id = vt.id
+        WHERE vt.pet_id = #{petId} ORDER BY vr.visit_time DESC
+    </select>
+</mapper>
