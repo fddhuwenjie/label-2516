@@ -1548,3 +1548,150 @@ body {
     color: var(--gray);
     font-style: italic;
 }
+
+/* ========== 领养故事板块 ========== */
+.stories-section {
+    padding: 4rem 0;
+    background: linear-gradient(135deg, #fff5f7 0%, #f0f9ff 100%);
+}
+
+.stories-section h2 {
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
+
+.story-card {
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    display: flex;
+    flex-direction: column;
+}
+
+.story-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+}
+
+.story-img-wrapper {
+    width: 100%;
+    height: 180px;
+    overflow: hidden;
+    position: relative;
+}
+
+.story-img-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.story-card:hover .story-img-wrapper img {
+    transform: scale(1.08);
+}
+
+.story-content {
+    padding: 1.25rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.story-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+}
+
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--gradient);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.story-stars {
+    font-size: 0.85rem;
+    flex-shrink: 0;
+}
+
+.pet-name-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(255, 107, 107, 0.1) 0%, rgba(78, 205, 196, 0.1) 100%);
+    color: var(--primary);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    align-self: flex-start;
+}
+
+.story-text {
+    color: #374151;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+}
+
+@media (max-width: 768px) {
+    .story-img-wrapper {
+        height: 150px;
+    }
+    .story-content {
+        padding: 1rem;
+    }
+}
+
+/* 星星评分 */
+.star {
+    font-size: 2rem;
+    cursor: pointer;
+    color: #ccc;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.star:hover {
+    transform: scale(1.2);
+}
+
+.care-star {
+    font-size: 2rem;
+    cursor: pointer;
+    color: #ccc;
+    transition: all 0.2s ease;
+    user-select: none;
+}
+
+.care-star:hover {
+    transform: scale(1.2);
+}
+
+.admin-content .nav-tabs .nav-link {
+    color: var(--gray);
+    border: none;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+}
+
+.admin-content .nav-tabs .nav-link.active {
+    color: var(--primary);
+    border-bottom: 3px solid var(--primary);
+    background: none;
+}

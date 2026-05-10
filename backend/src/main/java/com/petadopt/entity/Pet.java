@@ -13,6 +13,9 @@ public class Pet {
     private String photo;
     private String description;
     private Date createTime;
+    private Integer reviewCount;
+    private Integer goodReviewCount;
+    private Double goodReviewRate;
 
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
@@ -34,4 +37,10 @@ public class Pet {
     public void setDescription(String description) { this.description = description; }
     public Date getCreateTime() { return createTime; }
     public void setCreateTime(Date createTime) { this.createTime = createTime; }
+    public Integer getReviewCount() { return reviewCount; }
+    public void setReviewCount(Integer reviewCount) { this.reviewCount = reviewCount; }
+    public Integer getGoodReviewCount() { return goodReviewCount; }
+    public void setGoodReviewCount(Integer goodReviewCount) { this.goodReviewCount = goodReviewCount; }
+    public Double getGoodReviewRate() { return goodReviewRate; }
+    public void setGoodReviewRate(Double goodReviewRate) { this.goodReviewRate = goodReviewRate; }
 }

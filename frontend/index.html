@@ -60,6 +60,20 @@
         </div>
     </section>
 
+    <!-- 领养故事板块 -->
+    <section class="stories-section py-5" style="background: linear-gradient(135deg, #fff5f7 0%, #f0f9ff 100%);">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold mb-2">💕 领养故事</h2>
+                <p class="text-muted">来自爱心家庭的真实评价</p>
+            </div>
+            <div class="row g-4" id="storiesList"></div>
+            <div class="text-center mt-4" id="storiesEmpty" style="display: none;">
+                <p class="text-muted">暂无领养故事，快来成为第一个分享的人吧！</p>
+            </div>
+        </div>
+    </section>
+
     <div class="container py-5">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
@@ -184,6 +198,48 @@
         let allBreeds = [];
         let currentPreference = null;
         let hasPreference = false;
+
+        async function loadStories() {
+            const res = await api.get('/adoption-review/good-reviews?page=1&size=8');
+            if (res.code === 200) {
+                const reviews = res.data.list;
+                if (reviews.length === 0) {
+                    document.getElementById('storiesEmpty').style.display = 'block';
+                    document.getElementById('storiesList').innerHTML = '';
+                    return;
+                }
+                document.getElementById('storiesEmpty').style.display = 'none';
+                document.getElementById('storiesList').innerHTML = reviews.map(review => {
+                    const date = review.createTime ? new Date(review.createTime).toLocaleDateString('zh-CN') : '';
+                    const stars = '⭐'.repeat(review.score);
+                    return `
+                        <div class="col-md-6 col-lg-3">
+                            <div class="story-card h-100">
+                                <div class="story-img-wrapper">
+                                    <img src="${getImageUrl(review.petPhoto) || 'img/default-pet.svg'}" alt="${review.petName}" onerror="this.src='img/default-pet.svg'">
+                                </div>
+                                <div class="story-content">
+                                    <div class="story-header">
+                                        <div class="d-flex align-items-center gap-2 mb-2">
+                                            <div class="avatar-circle">
+                                                ${(review.username || '').charAt(0).toUpperCase()}
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold">${review.username || '匿名用户'}</div>
+                                                <div class="text-muted small">${date}</div>
+                                            </div>
+                                        </div>
+                                        <div class="story-stars">${stars}</div>
+                                    </div>
+                                    <div class="pet-name-tag">🐾 ${review.petName}</div>
+                                    <p class="story-text mb-0">${review.content || '这是一次很棒的领养体验！'}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
 
         // 加载轮播图推荐宠物
         async function loadCarousel() {
@@ -635,6 +691,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             checkAuth();
             loadCarousel();
+            loadStories();
             loadBreeds();
             loadPets();
             loadUserPreference();

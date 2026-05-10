@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petadopt.mapper.VisitTaskMapper">
+    <resultMap id="BaseResultMap" type="com.petadopt.entity.VisitTask">
+        <id column="id" property="id"/>
+        <result column="adopt_id" property="adoptId"/>
+        <result column="user_id" property="userId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="status" property="status"/>
+        <result column="expected_visit_date" property="expectedVisitDate"/>
+        <result column="create_time" property="createTime"/>
+        <result column="username" property="username"/>
+        <result column="pet_name" property="petName"/>
+        <result column="pet_photo" property="petPhoto"/>
+    </resultMap>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT vt.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM visit_task vt LEFT JOIN user u ON vt.user_id = u.id LEFT JOIN pet p ON vt.pet_id = p.id
+        WHERE vt.id = #{id}
+    </select>
+
+    <select id="findByAdoptId" resultMap="BaseResultMap">
+        SELECT vt.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM visit_task vt LEFT JOIN user u ON vt.user_id = u.id LEFT JOIN pet p ON vt.pet_id = p.id
+        WHERE vt.adopt_id = #{adoptId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO visit_task(adopt_id, user_id, pet_id, status, expected_visit_date)
+        VALUES(#{adoptId}, #{userId}, #{petId}, #{status}, #{expectedVisitDate})
+    </insert>
+
+    <update id="update">
+        UPDATE visit_task SET status=#{status} WHERE id = #{id}
+    </update>
+
+    <select id="findByStatus" resultMap="BaseResultMap">
+        SELECT vt.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM visit_task vt LEFT JOIN user u ON vt.user_id = u.id LEFT JOIN pet p ON vt.pet_id = p.id
+        <where>
+            <if test="status != null">vt.status = #{status}</if>
+        </where>
+        ORDER BY vt.expected_visit_date ASC LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM visit_task
+        <where>
+            <if test="status != null">status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT vt.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM visit_task vt LEFT JOIN user u ON vt.user_id = u.id LEFT JOIN pet p ON vt.pet_id = p.id
+        ORDER BY vt.expected_visit_date ASC LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM visit_task
+    </select>
+</mapper>

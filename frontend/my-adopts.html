@@ -40,10 +40,48 @@
         <div class="row g-4" id="adoptList"></div>
     </div>
 
+    <div class="modal fade" id="reviewModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">📝 评价领养体验</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="reviewAdoptId">
+                    <input type="hidden" id="reviewPetId">
+                    <div class="mb-3">
+                        <label class="form-label">评分</label>
+                        <div class="d-flex gap-2" id="starRating">
+                            <span class="star" data-score="1">☆</span>
+                            <span class="star" data-score="2">☆</span>
+                            <span class="star" data-score="3">☆</span>
+                            <span class="star" data-score="4">☆</span>
+                            <span class="star" data-score="5">☆</span>
+                        </div>
+                        <input type="hidden" id="reviewScore" value="0">
+                        <div class="form-text">点击星星进行评分，1-5 分</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">评价内容</label>
+                        <textarea class="form-control" id="reviewContent" rows="4" placeholder="分享您的领养体验..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitReview()">提交评价</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/api.js"></script>
     <script src="js/auth.js"></script>
     <script>
+        let reviewModal;
+        let currentScore = 0;
+
         function getStatusInfo(status) {
             const map = {
                 0: { class: 'bg-warning', text: '⏳ 待审核', desc: '您的申请正在审核中' },
@@ -67,8 +105,24 @@
                         return;
                     }
 
-                    document.getElementById('adoptList').innerHTML = list.map(a => {
+                    const html = await Promise.all(list.map(async a => {
                         const status = getStatusInfo(a.status);
+                        let reviewBtn = '';
+                        let reviewInfo = '';
+                        
+                        if (a.status === 1) {
+                            const reviewRes = await api.get(`/adoption-review/adopt/${a.id}`);
+                            if (reviewRes.code === 200 && reviewRes.data) {
+                                const review = reviewRes.data;
+                                reviewInfo = `<div class="mt-2 p-2 bg-light rounded">
+                                    <div class="small text-success">✅ 已评价：${'⭐'.repeat(review.score)}</div>
+                                    <div class="small text-muted mt-1">${review.content || ''}</div>
+                                </div>`;
+                            } else {
+                                reviewBtn = `<button class="btn btn-sm btn-outline-primary mt-3" onclick="showReviewModal(${a.id}, ${a.petId})">📝 评价</button>`;
+                            }
+                        }
+
                         return `
                             <div class="col-md-6 col-lg-4">
                                 <div class="card h-100">
@@ -88,17 +142,65 @@
                                             <div class="mb-1"><strong>申请时间：</strong>${new Date(a.applyTime).toLocaleDateString()}</div>
                                             ${a.remark ? `<div><strong>审核备注：</strong>${a.remark}</div>` : ''}
                                         </div>
+                                        ${reviewInfo}
+                                        ${reviewBtn}
                                     </div>
                                 </div>
                             </div>
                         `;
-                    }).join('');
+                    }));
+
+                    document.getElementById('adoptList').innerHTML = html.join('');
                 } else {
                     showEmptyState();
                 }
             } catch (e) {
                 console.error(e);
                 showEmptyState();
+            }
+        }
+
+        function showReviewModal(adoptId, petId) {
+            document.getElementById('reviewAdoptId').value = adoptId;
+            document.getElementById('reviewPetId').value = petId;
+            document.getElementById('reviewContent').value = '';
+            setScore(0);
+            reviewModal.show();
+        }
+
+        function setScore(score) {
+            currentScore = score;
+            document.getElementById('reviewScore').value = score;
+            document.querySelectorAll('#starRating .star').forEach((star, index) => {
+                star.textContent = index < score ? '★' : '☆';
+                star.style.color = index < score ? '#FFD700' : '#ccc';
+            });
+        }
+
+        async function submitReview() {
+            const adoptId = document.getElementById('reviewAdoptId').value;
+            const user = getUser();
+            const score = currentScore;
+            const content = document.getElementById('reviewContent').value;
+
+            if (score === 0) {
+                toast.error('请先选择评分');
+                return;
+            }
+
+            const res = await api.post('/adoption-review/create', {
+                adoptId: parseInt(adoptId),
+                userId: user.id,
+                score: score,
+                content: content
+            });
+
+            if (res.code === 200) {
+                toast.success('评价提交成功！');
+                reviewModal.hide();
+                loadAdopts();
+            } else {
+                toast.error(res.msg);
             }
         }
 
@@ -115,6 +217,13 @@
         document.addEventListener('DOMContentLoaded', () => {
             if (!requireLogin()) return;
             checkAuth();
+            reviewModal = new bootstrap.Modal(document.getElementById('reviewModal'));
+            document.querySelectorAll('#starRating .star').forEach(star => {
+                star.addEventListener('click', function() {
+                    const score = parseInt(this.dataset.score);
+                    setScore(score);
+                });
+            });
             loadAdopts();
         });
 
