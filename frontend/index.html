@@ -60,6 +60,17 @@
         </div>
     </section>
 
+    <!-- 领养故事板块 -->
+    <section class="stories-section" id="storiesSection" style="display: none;">
+        <div class="container">
+            <div class="stories-header">
+                <h2>📖 领养故事</h2>
+                <p>听听领养人的真实感受</p>
+            </div>
+            <div class="row g-4" id="storiesList"></div>
+        </div>
+    </section>
+
     <div class="container py-5">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
@@ -637,6 +648,7 @@
             loadCarousel();
             loadBreeds();
             loadPets();
+            loadStories();
             loadUserPreference();
             checkFirstLoginPreference();
             initRadioGroups();
@@ -658,6 +670,38 @@
                 closePreferenceModal();
             }
         });
+
+        async function loadStories() {
+            try {
+                const res = await api.get('/review/stories?page=1&size=6');
+                if (res.code === 200 && res.data && res.data.length > 0) {
+                    document.getElementById('storiesSection').style.display = 'block';
+                    document.getElementById('storiesList').innerHTML = res.data.map(review => {
+                        const stars = '⭐'.repeat(review.score);
+                        return `
+                            <div class="col-md-6 col-lg-4">
+                                <div class="story-card">
+                                    <div class="story-card-header">
+                                        <img src="${getImageUrl(review.petPhoto) || 'img/default-pet.svg'}" class="story-pet-photo" onerror="this.src='img/default-pet.svg'">
+                                        <div class="story-user-info">
+                                            <span class="story-username">${review.username}</span>
+                                            <span class="story-pet-name">领养了 ${review.petName}</span>
+                                        </div>
+                                    </div>
+                                    <div class="story-card-body">
+                                        <div class="story-stars">${stars}</div>
+                                        <p class="story-content">${review.content || '非常棒的领养体验！'}</p>
+                                        <span class="story-time">${new Date(review.createTime).toLocaleDateString()}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (e) {
+                console.error('加载领养故事失败:', e);
+            }
+        }
     </script>
 </body>
 </html>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petadopt.mapper.AdoptionReviewMapper">
+    <resultMap id="BaseResultMap" type="com.petadopt.entity.AdoptionReview">
+        <id column="id" property="id"/>
+        <result column="adopt_id" property="adoptId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="user_id" property="userId"/>
+        <result column="score" property="score"/>
+        <result column="content" property="content"/>
+        <result column="create_time" property="createTime"/>
+        <result column="username" property="username"/>
+        <result column="pet_name" property="petName"/>
+        <result column="pet_photo" property="petPhoto"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO adoption_review(adopt_id, pet_id, user_id, score, content)
+        VALUES(#{adoptId}, #{petId}, #{userId}, #{score}, #{content})
+    </insert>
+
+    <select id="findByAdoptId" resultMap="BaseResultMap">
+        SELECT r.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM adoption_review r
+        LEFT JOIN user u ON r.user_id = u.id
+        LEFT JOIN pet p ON r.pet_id = p.id
+        WHERE r.adopt_id = #{adoptId}
+    </select>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT r.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM adoption_review r
+        LEFT JOIN user u ON r.user_id = u.id
+        LEFT JOIN pet p ON r.pet_id = p.id
+        WHERE r.id = #{id}
+    </select>
+
+    <select id="findHighRated" resultMap="BaseResultMap">
+        SELECT r.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM adoption_review r
+        LEFT JOIN user u ON r.user_id = u.id
+        LEFT JOIN pet p ON r.pet_id = p.id
+        WHERE r.score >= #{minScore}
+        ORDER BY r.create_time DESC LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByPetId" resultType="int">
+        SELECT COUNT(*) FROM adoption_review WHERE pet_id = #{petId}
+    </select>
+
+    <select id="countGoodByPetId" resultType="int">
+        SELECT COUNT(*) FROM adoption_review WHERE pet_id = #{petId} AND score >= #{minScore}
+    </select>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT r.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM adoption_review r
+        LEFT JOIN user u ON r.user_id = u.id
+        LEFT JOIN pet p ON r.pet_id = p.id
+        WHERE r.user_id = #{userId}
+        ORDER BY r.create_time DESC LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM adoption_review WHERE user_id = #{userId}
+    </select>
+</mapper>

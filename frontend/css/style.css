@@ -1548,3 +1548,174 @@ body {
     color: var(--gray);
     font-style: italic;
 }
+
+.stories-section {
+    padding: 3rem 0;
+    background: linear-gradient(135deg, rgba(78, 205, 196, 0.05) 0%, rgba(255, 107, 107, 0.05) 100%);
+}
+
+.stories-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.stories-header h2 {
+    font-weight: 700;
+    font-size: 1.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.stories-header p {
+    color: var(--gray);
+    font-size: 1rem;
+}
+
+.story-card {
+    background: #fff;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+    height: 100%;
+}
+
+.story-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lg);
+}
+
+.story-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 1.25rem 1.25rem 0;
+}
+
+.story-pet-photo {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--gray-light);
+}
+
+.story-user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.story-username {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--dark);
+}
+
+.story-pet-name {
+    font-size: 0.8rem;
+    color: var(--gray);
+}
+
+.story-card-body {
+    padding: 1rem 1.25rem 1.25rem;
+}
+
+.story-stars {
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+}
+
+.story-content {
+    color: var(--dark);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    margin-bottom: 0.75rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.story-time {
+    font-size: 0.75rem;
+    color: var(--gray);
+}
+
+.star-rating {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.star-rating .star {
+    font-size: 2rem;
+    color: var(--gray-light);
+    cursor: pointer;
+    transition: color 0.2s ease;
+    user-select: none;
+}
+
+.star-rating .star:hover,
+.star-rating .star.active {
+    color: #F59E0B;
+}
+
+.review-info {
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--gray-light);
+}
+
+.review-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: rgba(78, 205, 196, 0.1);
+    color: var(--secondary);
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.review-text {
+    font-size: 0.85rem;
+    color: var(--gray);
+    font-style: italic;
+    line-height: 1.5;
+}
+
+.care-score-group {
+    display: flex;
+    gap: 8px;
+}
+
+.care-score-option {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 14px;
+    background: var(--light);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.care-score-option:hover {
+    background: var(--gray-light);
+}
+
+.care-score-option input {
+    margin: 0;
+    display: none;
+}
+
+.care-score-option:has(input:checked) {
+    background: var(--primary);
+    color: #fff;
+}
+
+.bg-info {
+    background: #3B82F6 !important;
+    color: #fff !important;
+}
