@@ -18,6 +18,8 @@ public class AdoptService {
     private AdoptMapper adoptMapper;
     @Autowired
     private PetMapper petMapper;
+    @Autowired
+    private FollowUpService followUpService;
 
     public Result<Void> apply(Adopt adopt) {
         Pet pet = petMapper.findById(adopt.getPetId());
@@ -62,6 +64,7 @@ public class AdoptService {
             Pet pet = petMapper.findById(adopt.getPetId());
             pet.setAdoptStatus(1);
             petMapper.update(pet);
+            followUpService.createFollowUp(id, adopt.getPetId(), adopt.getUserId());
         }
         return Result.success();
     }

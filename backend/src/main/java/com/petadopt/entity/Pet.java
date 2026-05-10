@@ -1,5 +1,6 @@
 package com.petadopt.entity;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 public class Pet {
@@ -9,7 +10,8 @@ public class Pet {
     private Integer age;
     private String gender;
     private String health;
-    private Integer adoptStatus; // 0: available, 1: adopted
+    private Integer adoptStatus;
+    private BigDecimal goodRatingRate;
     private String photo;
     private String description;
     private Date createTime;
@@ -28,6 +30,8 @@ public class Pet {
     public void setHealth(String health) { this.health = health; }
     public Integer getAdoptStatus() { return adoptStatus; }
     public void setAdoptStatus(Integer adoptStatus) { this.adoptStatus = adoptStatus; }
+    public BigDecimal getGoodRatingRate() { return goodRatingRate; }
+    public void setGoodRatingRate(BigDecimal goodRatingRate) { this.goodRatingRate = goodRatingRate; }
     public String getPhoto() { return photo; }
     public void setPhoto(String photo) { this.photo = photo; }
     public String getDescription() { return description; }

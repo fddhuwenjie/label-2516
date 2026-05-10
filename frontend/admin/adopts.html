@@ -16,7 +16,8 @@
             <ul class="nav flex-column">
                 <li class="nav-item"><a class="nav-link" href="index.html">数据概览</a></li>
                 <li class="nav-item"><a class="nav-link" href="pets.html">宠物管理</a></li>
-                <li class="nav-item"><a class="nav-link active" href="adopts.html">领养审核</a></li>
+                <li class="nav-item"><a class="nav-link" href="adopts.html">领养审核</a></li>
+                <li class="nav-item"><a class="nav-link" href="followups.html">回访管理</a></li>
                 <li class="nav-item"><a class="nav-link" href="users.html">用户管理</a></li>
             </ul>
         </nav>
@@ -51,7 +52,7 @@
                     <div class="table-responsive">
                         <table class="table mb-0">
                             <thead>
-                                <tr><th>宠物</th><th>申请人</th><th>申请理由</th><th>申请时间</th><th>状态</th><th>操作</th></tr>
+                                <tr><th>宠物</th><th>申请人</th><th>申请理由</th><th>申请时间</th><th>状态</th><th>回访状态</th><th></th>操作</th></tr>
                             </thead>
                             <tbody id="adoptList"></tbody>
                         </table>
@@ -90,11 +91,48 @@
         </div>
     </div>
 
+    <div class="modal fade" id="followUpModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">填写回访记录</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="followUpId">
+                    <div class="mb-3">
+                        <label class="form-label">宠物健康状况</label>
+                        <textarea class="form-control" id="petHealth" rows="2" placeholder="描述宠物目前的健康状况..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">领养人照顾情况评分</label>
+                        <div class="care-score-group">
+                            <label class="care-score-option"><input type="radio" name="careScore" value="1"><span>1分</span></label>
+                            <label class="care-score-option"><input type="radio" name="careScore" value="2"><span>2分</span></label>
+                            <label class="care-score-option"><input type="radio" name="careScore" value="3"><span>3分</span></label>
+                            <label class="care-score-option"><input type="radio" name="careScore" value="4"><span>4分</span></label>
+                            <label class="care-score-option"><input type="radio" name="careScore" value="5" checked><span>5分</span></label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">回访备注</label>
+                        <textarea class="form-control" id="followUpRemark" rows="3" placeholder="请输入回访备注..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" onclick="submitFollowUp()">提交</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/auth.js"></script>
     <script>
         let auditModal;
+        let followUpModal;
 
         function getStatusBadge(status) {
             const map = {
@@ -105,6 +143,18 @@
             return map[status] || '';
         }
 
+        function getFollowUpBadge(followUp) {
+            if (!followUp) return '<span class="text-muted">-</span>';
+            if (followUp.status === 0) {
+                const canFill = new Date() >= new Date(followUp.expectedDate);
+                if (canFill) {
+                    return `<span class="badge bg-info" style="cursor:pointer" onclick="showFollowUpModal(${followUp.id})">待回访(可填写)</span>`;
+                }
+                return `<span class="badge bg-secondary">待回访(${new Date(followUp.expectedDate).toLocaleDateString()})</span>`;
+            }
+            return `<span class="badge bg-success">已回访(${followUp.careScore}分)</span>`;
+        }
+
         async function loadAdopts() {
             const status = document.getElementById('statusFilter').value;
             const url = status ? `/adopt/list?status=${status}&page=1&size=50` : '/adopt/list?page=1&size=50';
@@ -113,25 +163,73 @@
                 const list = res.data.list;
                 if (list.length === 0) {
                     document.getElementById('adoptList').innerHTML = `
-                        <tr><td colspan="6" class="text-center text-muted py-5">暂无数据</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-5">暂无数据</td></tr>
                     `;
                 } else {
-                    document.getElementById('adoptList').innerHTML = list.map(a => `
-                        <tr>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <img src="${getImageUrl(a.petPhoto) || '../img/default-pet.svg'}" onerror="this.src='../img/default-pet.svg'">
-                                    <span class="fw-semibold">${a.petName}</span>
-                                </div>
-                            </td>
-                            <td>${a.username}</td>
-                            <td><small class="text-muted">${a.reason || '-'}</small></td>
-                            <td>${new Date(a.applyTime).toLocaleDateString()}</td>
-                            <td>${getStatusBadge(a.status)}</td>
-                            <td>${a.status === 0 ? `<button class="btn btn-sm btn-primary" onclick="showAuditModal(${a.id})">审核</button>` : '-'}</td>
-                        </tr>
-                    `).join('');
+                    const followUpPromises = list.filter(a => a.status === 1).map(a =>
+                        api.get(`/followup/adopt/${a.id}`).catch(() => ({ code: 500 }))
+                    );
+                    const followUpResults = await Promise.all(followUpPromises);
+                    const followUpMap = {};
+                    list.filter(a => a.status === 1).forEach((a, i) => {
+                        if (followUpResults[i].code === 200 && followUpResults[i].data) {
+                            followUpMap[a.id] = followUpResults[i].data;
+                        }
+                    });
+
+                    document.getElementById('adoptList').innerHTML = list.map(a => {
+                        const followUp = followUpMap[a.id];
+                        let actionHtml = '';
+                        if (a.status === 0) {
+                            actionHtml = `<button class="btn btn-sm btn-primary" onclick="showAuditModal(${a.id})">审核</button>`;
+                        } else if (a.status === 1 && followUp && followUp.status === 0) {
+                            const canFill = new Date() >= new Date(followUp.expectedDate);
+                            if (canFill) {
+                                actionHtml = `<button class="btn btn-sm btn-info" onclick="showFollowUpModal(${followUp.id})">填写回访</button>`;
+                            }
+                        }
+                        return `
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="${getImageUrl(a.petPhoto) || '../img/default-pet.svg'}" onerror="this.src='../img/default-pet.svg'">
+                                        <span class="fw-semibold">${a.petName}</span>
+                                    </div>
+                                </td>
+                                <td>${a.username}</td>
+                                <td><small class="text-muted">${a.reason || '-'}</small></td>
+                                <td>${new Date(a.applyTime).toLocaleDateString()}</td>
+                                <td>${getStatusBadge(a.status)}</td>
+                                <td>${getFollowUpBadge(followUp)}</td>
+                                <td>${actionHtml || '-'}</td>
+                            </tr>
+                        `;
+                    }).join('');
                 }
+            }
+        }
+
+        function showFollowUpModal(id) {
+            document.getElementById('followUpId').value = id;
+            document.getElementById('petHealth').value = '';
+            document.getElementById('followUpRemark').value = '';
+            document.querySelector('input[name="careScore"][value="5"]').checked = true;
+            followUpModal.show();
+        }
+
+        async function submitFollowUp() {
+            const id = document.getElementById('followUpId').value;
+            const petHealth = document.getElementById('petHealth').value;
+            const careScore = parseInt(document.querySelector('input[name="careScore"]:checked').value);
+            const remark = document.getElementById('followUpRemark').value;
+
+            const res = await api.put(`/followup/fill/${id}`, { petHealth, careScore, remark });
+            if (res.code === 200) {
+                toast.success('回访记录提交成功');
+                followUpModal.hide();
+                loadAdopts();
+            } else {
+                toast.error(res.msg);
             }
         }
 
@@ -161,6 +259,7 @@
             if (!requireAdmin()) return;
             document.getElementById('adminName').textContent = getUser()?.username || '管理员';
             auditModal = new bootstrap.Modal(document.getElementById('auditModal'));
+            followUpModal = new bootstrap.Modal(document.getElementById('followUpModal'));
             loadAdopts();
         });
 

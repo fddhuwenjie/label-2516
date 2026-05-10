@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.petadopt.mapper.FollowUpMapper">
+    <resultMap id="BaseResultMap" type="com.petadopt.entity.FollowUp">
+        <id column="id" property="id"/>
+        <result column="adopt_id" property="adoptId"/>
+        <result column="pet_id" property="petId"/>
+        <result column="user_id" property="userId"/>
+        <result column="status" property="status"/>
+        <result column="expected_date" property="expectedDate"/>
+        <result column="pet_health" property="petHealth"/>
+        <result column="care_score" property="careScore"/>
+        <result column="remark" property="remark"/>
+        <result column="follow_time" property="followTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="username" property="username"/>
+        <result column="pet_name" property="petName"/>
+        <result column="pet_photo" property="petPhoto"/>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO follow_up(adopt_id, pet_id, user_id, status, expected_date)
+        VALUES(#{adoptId}, #{petId}, #{userId}, 0, #{expectedDate})
+    </insert>
+
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT f.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM follow_up f
+        LEFT JOIN user u ON f.user_id = u.id
+        LEFT JOIN pet p ON f.pet_id = p.id
+        WHERE f.id = #{id}
+    </select>
+
+    <select id="findByAdoptId" resultMap="BaseResultMap">
+        SELECT f.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM follow_up f
+        LEFT JOIN user u ON f.user_id = u.id
+        LEFT JOIN pet p ON f.pet_id = p.id
+        WHERE f.adopt_id = #{adoptId}
+    </select>
+
+    <select id="findByStatus" resultMap="BaseResultMap">
+        SELECT f.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM follow_up f
+        LEFT JOIN user u ON f.user_id = u.id
+        LEFT JOIN pet p ON f.pet_id = p.id
+        WHERE f.status = #{status}
+        ORDER BY f.expected_date ASC LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM follow_up WHERE status = #{status}
+    </select>
+
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT f.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM follow_up f
+        LEFT JOIN user u ON f.user_id = u.id
+        LEFT JOIN pet p ON f.pet_id = p.id
+        ORDER BY f.create_time DESC LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="count" resultType="int">
+        SELECT COUNT(*) FROM follow_up
+    </select>
+
+    <update id="update">
+        UPDATE follow_up
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="petHealth != null">pet_health = #{petHealth},</if>
+            <if test="careScore != null">care_score = #{careScore},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="followTime != null">follow_time = #{followTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="findByUserId" resultMap="BaseResultMap">
+        SELECT f.*, u.username, p.name as pet_name, p.photo as pet_photo
+        FROM follow_up f
+        LEFT JOIN user u ON f.user_id = u.id
+        LEFT JOIN pet p ON f.pet_id = p.id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.create_time DESC LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByUserId" resultType="int">
+        SELECT COUNT(*) FROM follow_up WHERE user_id = #{userId}
+    </select>
+</mapper>

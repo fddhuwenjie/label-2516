@@ -4,6 +4,8 @@ SET CHARACTER SET utf8mb4;
 CREATE DATABASE IF NOT EXISTS pet_adoption DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE pet_adoption;
 
+DROP TABLE IF EXISTS adoption_review;
+DROP TABLE IF EXISTS follow_up;
 DROP TABLE IF EXISTS adopt;
 DROP TABLE IF EXISTS user_preference;
 DROP TABLE IF EXISTS pet;
@@ -42,6 +44,7 @@ CREATE TABLE pet (
     gender VARCHAR(10),
     health VARCHAR(100),
     adopt_status TINYINT DEFAULT 0 COMMENT '0:待领养 1:已领养',
+    good_rating_rate DECIMAL(5,2) DEFAULT NULL COMMENT '领养好评率(好评数/总评价数,保留两位小数)',
     photo VARCHAR(255),
     description TEXT,
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -97,3 +100,39 @@ INSERT INTO pet (name, breed, age, gender, health, adopt_status, photo, descript
 ('小黑', '柴犬', 1, '公', '健康', 0, '/img/pet7.jpg', '可爱的柴犬，表情丰富，性格独立'),
 ('橘子', '橘猫', 3, '公', '健康', 0, '/img/pet8.jpg', '胖乎乎的橘猫，性格温和，爱吃爱睡'),
 ('贝贝', '比熊', 2, '母', '健康', 0, '/img/pet9.jpg', '毛茸茸的比熊犬，活泼可爱不掉毛');
+
+CREATE TABLE follow_up (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    adopt_id INT NOT NULL COMMENT '领养申请ID',
+    pet_id INT NOT NULL COMMENT '宠物ID',
+    user_id INT NOT NULL COMMENT '领养人ID',
+    status TINYINT DEFAULT 0 COMMENT '0:待回访 1:已回访',
+    expected_date DATE NOT NULL COMMENT '预计回访日期',
+    pet_health VARCHAR(500) COMMENT '宠物健康状况',
+    care_score TINYINT COMMENT '领养人照顾情况评分1-5',
+    remark VARCHAR(500) COMMENT '回访备注',
+    follow_time DATETIME COMMENT '实际回访时间',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (adopt_id) REFERENCES adopt(id),
+    FOREIGN KEY (pet_id) REFERENCES pet(id),
+    FOREIGN KEY (user_id) REFERENCES user(id),
+    INDEX idx_adopt_id (adopt_id),
+    INDEX idx_status (status),
+    INDEX idx_expected_date (expected_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE adoption_review (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    adopt_id INT NOT NULL COMMENT '领养申请ID',
+    pet_id INT NOT NULL COMMENT '宠物ID',
+    user_id INT NOT NULL COMMENT '领养人ID',
+    score TINYINT NOT NULL COMMENT '评分1-5',
+    content TEXT COMMENT '文字评价',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (adopt_id) REFERENCES adopt(id),
+    FOREIGN KEY (pet_id) REFERENCES pet(id),
+    FOREIGN KEY (user_id) REFERENCES user(id),
+    UNIQUE KEY uk_adopt_id (adopt_id),
+    INDEX idx_pet_id (pet_id),
+    INDEX idx_score (score)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

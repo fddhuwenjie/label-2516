@@ -9,6 +9,7 @@
         <result column="gender" property="gender"/>
         <result column="health" property="health"/>
         <result column="adopt_status" property="adoptStatus"/>
+        <result column="good_rating_rate" property="goodRatingRate"/>
         <result column="photo" property="photo"/>
         <result column="description" property="description"/>
         <result column="create_time" property="createTime"/>
@@ -32,6 +33,7 @@
             <if test="gender != null">gender = #{gender},</if>
             <if test="health != null">health = #{health},</if>
             <if test="adoptStatus != null">adopt_status = #{adoptStatus},</if>
+            <if test="goodRatingRate != null">good_rating_rate = #{goodRatingRate},</if>
             <if test="description != null">description = #{description},</if>
             <if test="photo != null and photo != ''">photo = #{photo},</if>
         </set>
