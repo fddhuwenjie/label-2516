@@ -4,12 +4,16 @@ import com.petadopt.entity.Adopt;
 import com.petadopt.entity.PageResult;
 import com.petadopt.entity.Pet;
 import com.petadopt.entity.Result;
+import com.petadopt.entity.VisitTask;
 import com.petadopt.mapper.AdoptMapper;
 import com.petadopt.mapper.PetMapper;
+import com.petadopt.mapper.VisitTaskMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -18,6 +22,8 @@ public class AdoptService {
     private AdoptMapper adoptMapper;
     @Autowired
     private PetMapper petMapper;
+    @Autowired
+    private VisitTaskMapper visitTaskMapper;
 
     public Result<Void> apply(Adopt adopt) {
         Pet pet = petMapper.findById(adopt.getPetId());
@@ -62,6 +68,16 @@ public class AdoptService {
             Pet pet = petMapper.findById(adopt.getPetId());
             pet.setAdoptStatus(1);
             petMapper.update(pet);
+            VisitTask visitTask = new VisitTask();
+            visitTask.setAdoptId(adopt.getId());
+            visitTask.setUserId(adopt.getUserId());
+            visitTask.setPetId(adopt.getPetId());
+            visitTask.setStatus(0);
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(new Date());
+            cal.add(Calendar.DAY_OF_MONTH, 7);
+            visitTask.setExpectedVisitDate(cal.getTime());
+            visitTaskMapper.insert(visitTask);
         }
         return Result.success();
     }

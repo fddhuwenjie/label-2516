@@ -4,6 +4,8 @@ SET CHARACTER SET utf8mb4;
 CREATE DATABASE IF NOT EXISTS pet_adoption DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE pet_adoption;
 
+DROP TABLE IF EXISTS adopt_review;
+DROP TABLE IF EXISTS visit_task;
 DROP TABLE IF EXISTS adopt;
 DROP TABLE IF EXISTS user_preference;
 DROP TABLE IF EXISTS pet;
@@ -44,6 +46,9 @@ CREATE TABLE pet (
     adopt_status TINYINT DEFAULT 0 COMMENT '0:待领养 1:已领养',
     photo VARCHAR(255),
     description TEXT,
+    good_review_rate DECIMAL(5,2) DEFAULT 0.00 COMMENT '领养好评率',
+    review_count INT DEFAULT 0 COMMENT '总评价数',
+    good_review_count INT DEFAULT 0 COMMENT '好评数',
     create_time DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -58,6 +63,44 @@ CREATE TABLE adopt (
     audit_time DATETIME,
     FOREIGN KEY (user_id) REFERENCES user(id),
     FOREIGN KEY (pet_id) REFERENCES pet(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE visit_task (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    adopt_id INT NOT NULL COMMENT '领养申请ID',
+    user_id INT NOT NULL COMMENT '领养人ID',
+    pet_id INT NOT NULL COMMENT '宠物ID',
+    status TINYINT DEFAULT 0 COMMENT '0:待回访 1:已完成 2:已取消',
+    expected_visit_date DATE NOT NULL COMMENT '预计回访日期',
+    actual_visit_date DATE COMMENT '实际回访日期',
+    pet_health VARCHAR(255) COMMENT '宠物健康状况',
+    care_score TINYINT COMMENT '领养人照顾情况评分1-5',
+    visit_remark TEXT COMMENT '回访备注',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (adopt_id) REFERENCES adopt(id),
+    FOREIGN KEY (user_id) REFERENCES user(id),
+    FOREIGN KEY (pet_id) REFERENCES pet(id),
+    INDEX idx_adopt_id (adopt_id),
+    INDEX idx_status (status),
+    INDEX idx_expected_date (expected_visit_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE adopt_review (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    adopt_id INT NOT NULL COMMENT '领养申请ID',
+    user_id INT NOT NULL COMMENT '领养人ID',
+    pet_id INT NOT NULL COMMENT '宠物ID',
+    score TINYINT NOT NULL COMMENT '领养体验评分1-5',
+    content TEXT COMMENT '文字评价内容',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (adopt_id) REFERENCES adopt(id),
+    FOREIGN KEY (user_id) REFERENCES user(id),
+    FOREIGN KEY (pet_id) REFERENCES pet(id),
+    UNIQUE KEY uk_adopt_id (adopt_id),
+    INDEX idx_pet_id (pet_id),
+    INDEX idx_score (score),
+    INDEX idx_create_time (create_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 操作日志表

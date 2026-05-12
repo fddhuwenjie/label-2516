@@ -11,6 +11,9 @@
         <result column="adopt_status" property="adoptStatus"/>
         <result column="photo" property="photo"/>
         <result column="description" property="description"/>
+        <result column="good_review_rate" property="goodReviewRate"/>
+        <result column="review_count" property="reviewCount"/>
+        <result column="good_review_count" property="goodReviewCount"/>
         <result column="create_time" property="createTime"/>
     </resultMap>
 
@@ -58,4 +61,15 @@
     <select id="findAll" resultMap="BaseResultMap">
         SELECT * FROM pet ORDER BY create_time DESC
     </select>
+
+    <update id="updateReviewStats">
+        UPDATE pet SET 
+            review_count = (SELECT COUNT(*) FROM adopt_review WHERE pet_id = #{petId}),
+            good_review_count = (SELECT COUNT(*) FROM adopt_review WHERE pet_id = #{petId} AND score &gt;= 4),
+            good_review_rate = ROUND(
+                (SELECT COUNT(*) FROM adopt_review WHERE pet_id = #{petId} AND score &gt;= 4) * 100.0 / 
+                GREATEST((SELECT COUNT(*) FROM adopt_review WHERE pet_id = #{petId}), 1), 2
+            )
+        WHERE id = #{petId}
+    </update>
 </mapper>

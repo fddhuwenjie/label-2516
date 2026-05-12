@@ -157,6 +157,72 @@
   "remark": "string"  // 审核备注
 }
 ```
+- **说明**: 审核通过时会自动创建回访任务（预计回访日期为7天后），整个过程在同一事务中完成
+
+---
+
+## 回访任务模块 `/visit`
+
+### 获取回访任务详情
+- **GET** `/visit/{id}`
+- **响应**: VisitTask对象
+
+### 根据领养ID获取回访任务
+- **GET** `/visit/adopt/{adoptId}`
+- **响应**: VisitTask对象
+
+### 回访任务列表（管理员）
+- **GET** `/visit/list?page=1&size=10&status=`
+- **参数**: status - 0待回访 1已完成 2已取消
+
+### 用户回访任务列表
+- **GET** `/visit/user/{userId}?page=1&size=10`
+
+### 完成回访（管理员）
+- **PUT** `/visit/complete/{id}`
+- **请求体**:
+```json
+{
+  "petHealth": "健康/良好/一般/需治疗",
+  "careScore": 5,         // 1-5分
+  "visitRemark": "string" // 回访备注
+}
+```
+
+---
+
+## 领养评价模块 `/review`
+
+### 获取评价详情
+- **GET** `/review/{id}`
+- **响应**: AdoptReview对象
+
+### 根据领养ID获取评价
+- **GET** `/review/adopt/{adoptId}`
+- **响应**: AdoptReview对象或null
+
+### 提交领养评价
+- **POST** `/review/submit`
+- **请求体**:
+```json
+{
+  "adoptId": 0,
+  "userId": 0,
+  "score": 5,         // 1-5分
+  "content": "string" // 评价内容
+}
+```
+- **说明**: 评价提交后自动更新宠物表的"领养好评率"字段（好评数/总评价数，保留两位小数）
+
+### 用户评价列表
+- **GET** `/review/user/{userId}?page=1&size=10`
+
+### 宠物评价列表
+- **GET** `/review/pet/{petId}?page=1&size=10`
+
+### 好评列表（领养故事）
+- **GET** `/review/good?page=1&size=10`
+- **说明**: 获取评分4分及以上的评价，按评价时间倒序排列，用于首页"领养故事"板块展示
 
 ---
 
@@ -198,6 +264,9 @@
 | adoptStatus | Integer | 0待领养 1已领养 |
 | photo | String | 图片路径 |
 | description | String | 描述 |
+| goodReviewRate | BigDecimal | 领养好评率 |
+| reviewCount | Integer | 总评价数 |
+| goodReviewCount | Integer | 好评数 |
 | createTime | Date | 创建时间 |
 
 ### Adopt 领养申请
