@@ -12,6 +12,9 @@ public class Pet {
     private Integer adoptStatus; // 0: available, 1: adopted
     private String photo;
     private String description;
+    private java.math.BigDecimal goodReviewRate;
+    private Integer reviewCount;
+    private Integer goodReviewCount;
     private Date createTime;
 
     public Integer getId() { return id; }
@@ -32,6 +35,12 @@ public class Pet {
     public void setPhoto(String photo) { this.photo = photo; }
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
+    public java.math.BigDecimal getGoodReviewRate() { return goodReviewRate; }
+    public void setGoodReviewRate(java.math.BigDecimal goodReviewRate) { this.goodReviewRate = goodReviewRate; }
+    public Integer getReviewCount() { return reviewCount; }
+    public void setReviewCount(Integer reviewCount) { this.reviewCount = reviewCount; }
+    public Integer getGoodReviewCount() { return goodReviewCount; }
+    public void setGoodReviewCount(Integer goodReviewCount) { this.goodReviewCount = goodReviewCount; }
     public Date getCreateTime() { return createTime; }
     public void setCreateTime(Date createTime) { this.createTime = createTime; }
 }

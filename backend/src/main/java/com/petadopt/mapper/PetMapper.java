@@ -13,4 +13,5 @@ public interface PetMapper {
                               @Param("offset") int offset, @Param("size") int size);
     int countByCondition(@Param("breed") String breed, @Param("adoptStatus") Integer adoptStatus);
     List<Pet> findAll();
+    int updateReviewStats(@Param("petId") Integer petId);
 }

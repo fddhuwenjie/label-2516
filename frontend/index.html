@@ -92,6 +92,20 @@
         </nav>
     </div>
 
+    <!-- 领养故事板块 -->
+    <section class="stories-section py-5 bg-light">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold">🐾 领养故事</h2>
+                <p class="text-muted">来自领养家庭的真实评价</p>
+            </div>
+            <div class="row g-4" id="storiesList"></div>
+            <div class="text-center mt-4">
+                <button class="btn btn-outline-primary" id="loadMoreStoriesBtn" onclick="loadMoreStories()">加载更多</button>
+            </div>
+        </div>
+    </section>
+
     <!-- 偏好设置弹窗 -->
     <div class="preference-modal-overlay" id="preferenceModal">
         <div class="preference-modal">
@@ -184,6 +198,8 @@
         let allBreeds = [];
         let currentPreference = null;
         let hasPreference = false;
+        let storiesPage = 1;
+        const storiesPageSize = 4;
 
         // 加载轮播图推荐宠物
         async function loadCarousel() {
@@ -640,6 +656,7 @@
             loadUserPreference();
             checkFirstLoginPreference();
             initRadioGroups();
+            loadStories();
         });
 
         function toggleUserMenu(btn) {
@@ -658,6 +675,71 @@
                 closePreferenceModal();
             }
         });
+
+        // 加载领养故事
+        async function loadStories() {
+            try {
+                const res = await api.get(`/review/good?page=1&size=${storiesPageSize}`);
+                if (res.code === 200) {
+                    const { list, total } = res.data;
+                    if (list.length === 0) {
+                        document.getElementById('storiesList').innerHTML = `
+                            <div class="col-12 text-center py-5">
+                                <p class="text-muted">暂无领养故事，敬请期待...</p>
+                            </div>
+                        `;
+                        document.getElementById('loadMoreStoriesBtn').style.display = 'none';
+                    } else {
+                        document.getElementById('storiesList').innerHTML = list.map(review => renderStoryCard(review)).join('');
+                        if (list.length >= total) {
+                            document.getElementById('loadMoreStoriesBtn').style.display = 'none';
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('加载领养故事失败:', e);
+            }
+        }
+
+        // 加载更多领养故事
+        async function loadMoreStories() {
+            storiesPage++;
+            try {
+                const res = await api.get(`/review/good?page=${storiesPage}&size=${storiesPageSize}`);
+                if (res.code === 200) {
+                    const { list, total } = res.data;
+                    if (list.length > 0) {
+                        document.getElementById('storiesList').innerHTML += list.map(review => renderStoryCard(review)).join('');
+                    }
+                    if (storiesPage * storiesPageSize >= total) {
+                        document.getElementById('loadMoreStoriesBtn').style.display = 'none';
+                    }
+                }
+            } catch (e) {
+                console.error('加载更多领养故事失败:', e);
+            }
+        }
+
+        // 渲染领养故事卡片
+        function renderStoryCard(review) {
+            const stars = '⭐'.repeat(review.score);
+            return `
+                <div class="col-md-6 col-lg-3">
+                    <div class="story-card">
+                        <div class="story-card-header">
+                            <img src="${getImageUrl(review.petPhoto) || 'img/default-pet.svg'}" alt="${review.petName}" onerror="this.src='img/default-pet.svg'">
+                            <div class="story-info">
+                                <h5 class="mb-0">${review.petName}</h5>
+                                <small class="text-muted">@${review.username}</small>
+                            </div>
+                        </div>
+                        <div class="story-rating">${stars}</div>
+                        <p class="story-content">${review.content || '这是一次很棒的领养体验！'}</p>
+                        <small class="text-muted">${new Date(review.createTime).toLocaleDateString()}</small>
+                    </div>
+                </div>
+            `;
+        }
     </script>
 </body>
 </html>
